@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -v \"//\\\\|^\\\\s*//\")",
+      "Bash(node --input-type=module)",
+      "Bash(npx tsc *)"
+    ]
+  }
+}

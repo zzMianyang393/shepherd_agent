@@ -1,0 +1,61 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg15
+    environment:
+      POSTGRES_DB: novel_agent
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - novel_pg:/var/lib/postgresql/data
+
+  api:
+    build: .
+    command: npm run server
+    environment:
+      NODE_ENV: development
+      PORT: 3001
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/novel_agent
+      DATA_DIR: /data
+      APP_SECRET: ${APP_SECRET:-change_me}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4.1-mini}
+    ports:
+      - "3001:3001"
+    depends_on:
+      - postgres
+    volumes:
+      - novel_data:/data
+
+  worker:
+    build: .
+    command: npm run worker
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/novel_agent
+      DATA_DIR: /data
+      APP_SECRET: ${APP_SECRET:-change_me}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4.1-mini}
+    depends_on:
+      - postgres
+    volumes:
+      - novel_data:/data
+
+  web:
+    build: .
+    command: npm run client
+    environment:
+      NODE_ENV: development
+      VITE_PROXY_TARGET: http://api:3001
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
+
+volumes:
+  novel_pg:
+  novel_data:
