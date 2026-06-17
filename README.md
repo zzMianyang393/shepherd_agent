@@ -1,57 +1,127 @@
-# React + TypeScript + Vite
+# 牧羊人创作引擎 (Shepherd Agent Novel Engine)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Shepherd Agent 是一款面向小说创作者与连载编辑的高级 AI 智能辅助创作引擎。系统集成了系列大纲规划、协同场景写作、实体设定库维护、剧情线追踪、智能质检与一键修正等核心功能，能帮助作者实现从总纲到细纲、再到场景正文的工业化写作流。
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 🌟 核心特色与改进功能
 
-## Expanding the ESLint configuration
+本系统已深度整合并支持以下高质量功能：
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### 1. 仪表盘与写作进度（字数环/条）
+- **项目进度卡片**：主页直观展示已写字数、章节数与目标的配比进度条（绿/青渐变色）。
+- **SVG 进度圆环**：项目详情页中设计了高质感的 SVG 写作圆环，中心实时渲染当前达标比例，动态显示字数差距。
+- **费用统计看板**：项目页顶部实时渲染今日 LLM 消耗费用和累计 LLM 费用指标。
 
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+### 2. 折叠式卷章树
+- 自动按“卷（Volume）”对章节进行树状归档。
+- 提供卷标题折叠/展开功能，并汇总单卷下的章节数和累计字数，极大优化超长篇连载的视觉管理。
+
+### 3. 右键上下文菜单（锁定与回滚）
+- 章节卡片支持鼠标右键弹出菜单。
+- **章节锁定**：锁定已定稿章节以防误操作。
+- **版本回滚**：弹出带历史记录（字数、渠道来源、修改时间）的版本选择器，一键创建回滚快照。
+
+### 4. 设定库关系图谱 (Relationship Graph)
+- 系统提供基于 SVG 交互式画布的“关系图谱” Tab。
+- 自动根据设定关联（如人物所属势力、地缘归属、社交关系）以及 Timeline 中的人物互动事实，动态连线。
+- 人物（蓝）、势力（粉红）、地点（绿）采用**力导向（Spring Relaxation）排版算法**自适应散开，并支持鼠标拖拽交互。
+
+### 5. 变更历史与一键恢复
+- 设定卡片新增变更历史侧栏。
+- 通过数据库 Trigger 自动捕捉每一次手工或 AI 扩写带来的 JSON 快照变更，支持对比历史时刻并一键还原。
+
+### 6. AI 扩写对比与一键采纳 (Compare & Adopt)
+- 改进设定库扩写逻辑，AI 扩写成果不会直接覆盖原始设定卡。
+- 提供“Diff 对比面板”，双栏展示修改前后的设定 JSON，确认无虞后可选择“采纳”并合并，或选择“放弃”丢弃。
+
+### 7. 分场景视图 (Segmented View)
+- 阅读章节正文时，支持在“整篇阅读”与“分场景折叠”模式间一键切换。
+- 分场景视图能自动解析 Markdown 标题、场景线索（如 `#`、`##` 等）将小说切片为折叠面板。
+
+### 8. 版本行级差异高亮 (Myers LCS Diff)
+- 新增章节版本对比 Tab。
+- 选定任意两个历史版本，系统将运行基于 Myers / LCS 算法的行级文本比对，高亮着色显示删除（红底删除线）与新增（绿底）内容。
+
+### 9. 设定引用跳转
+- 阅读章节正文时，系统自动扫描正文中与设定库（人物、势力、地点、物品）重名的名词，并渲染为蓝色虚下划线链接。
+- 点击名词可**直达设定库**该实体详情，方便在阅读时即时查阅设定信息。
+
+### 10. 质检报告 UI 看板
+- 提供“质检报告” Tab，聚合读取最近一次 `qc_chapter` 任务。
+- 界面统计高风险（逻辑/一致性冲突）、中风险（重复句式/词汇）、低建议（伏笔/节奏），并对具体问题行和位置给出 AI 修正建议。
+- 支持点击“智能修复”一键将质检结果反馈给 Worker 自动重构。
+
+### 11. 任务详情步骤条
+- 点击任务行可展开详情。
+- 顶部展示可视化 3 步骤进度条：`已排队 (Queued)` -> `运行中 (Running)` -> `已完成 (Succeeded) / 失败 (Failed)`。
+- 下方展示 Payload 输入数据、运行结果 Output JSON 以及执行报错的异常日志。
+
+### 12. Token 成本统计与限额（Pause/Degrade）
+- 精确获取并记录每次大模型 API 调用的 Token 使用量，并在数据库记录估计花费。
+- **每日预算限制**：当今日花费超出配置的 Daily Limit 时，支持采取两种超限应对行为：
+  1. **暂停 (Pause)**：拦截 LLM 请求，停止 Worker 任务并记录原因。
+  2. **降级 (Degrade)**：自动降级为指定的低价格模型（如 `gpt-4o-mini`）继续完成创作。
+
+### 13. 敏感词策略控制 (Sensitive Content Policy)
+- 支持在系统设置中启用敏感词拦截。
+- **拦截模式 (Fail)**：如果 prompt 输入或 AI 输出内容包含黑名单敏感词，则中止任务并报错。
+- **脱敏模式 (Mask)**：自动用 `***` 将命中词进行替换，确保文本安全生成。
+
+---
+
+## 🛠️ 技术栈说明
+
+- **前端**：React 18, Vite 6, TailwindCSS 3.4, Zustand 5, React Router 7, Lucide Icons
+- **后端**：Node.js + Express, tsx (TypeScript runtime)
+- **数据库**：PostgreSQL (配合 pgvector 支持未来的向量检索)
+- **模型支持**：兼容 OpenAI API 规范的各家大语言模型
+
+---
+
+## 🚀 启动与配置指南
+
+### 1. 依赖安装
+在项目根目录下执行以安装相关依赖：
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### 2. 数据库准备
+配置 Postgres 数据库并确保它可以访问。系统在 Worker 启动时会自动运行 `migrations/` 目录下的 SQL 脚本，建表和设置 Trigger。
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### 3. 配置环境变量
+在根目录下新建 `.env` 文件，示例内容：
+```env
+# 数据库配置
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/novel_agent
 
-export default tseslint.config({
-  extends: [
-    // other configs...
-    // Enable lint rules for React
-    reactX.configs['recommended-typescript'],
-    // Enable lint rules for React DOM
-    reactDom.configs.recommended,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+# 安全密钥（保存 API Key 时加密使用，建议配置为长随机字符串）
+APP_SECRET=your-random-app-secret-key
+
+# 大模型基础配置（也可在系统配置 UI 中进行修改）
+LLM_BASE_URL=https://api.openai.com/v1
+LLM_MODEL=gpt-4o-mini
+LLM_API_KEY=sk-your-openai-api-key
+```
+
+### 4. 运行系统
+
+#### 开发模式运行 (前端 + 服务端并发启动)
+```bash
+npm run dev
+```
+此命令将启动：
+- **前端开发服务器**：默认运行在 `http://localhost:5173`
+- **后端 API 服务**：运行在 `http://localhost:3000`（带 nodemon 自动热重载）
+
+#### 启动任务处理 Worker
+```bash
+npm run worker
+```
+Worker 服务会轮询数据库中的 job 队列，调用大模型 API 执行小说大纲生成、场景撰写、质检修复等后台耗时任务。
+
+#### 静态类型检查
+```bash
+npm run check
 ```
